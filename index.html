@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎄 聖誕交換禮物</title>
+<style>
+  :root {
+    --green-d: #0b3d2a; --green: #14573c; --red: #c62839; --red-d: #9d1c2b;
+    --gold: #f4c95d; --cream: #fff8e7; --ink: #2b2118;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--cream);
+    background: radial-gradient(ellipse at top, #1b6a49 0%, var(--green-d) 60%, #06261a 100%) fixed;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header h1 { margin: 0; font-size: 1.9rem; letter-spacing: .08em; color: var(--gold); text-shadow: 0 2px 0 #0006; }
+  header p { margin: 6px 0 0; opacity: .85; font-size: .95rem; }
+  .lights { display: flex; justify-content: center; gap: 14px; margin: 6px 0 2px; }
+  .lights i { width: 10px; height: 10px; border-radius: 50%; animation: blink 1.6s infinite; }
+  .lights i:nth-child(4n+1){ background:#ff5560; } .lights i:nth-child(4n+2){ background:var(--gold); animation-delay:.4s }
+  .lights i:nth-child(4n+3){ background:#5bd79b; animation-delay:.8s } .lights i:nth-child(4n){ background:#6db8ff; animation-delay:1.2s }
+  @keyframes blink { 0%,100%{opacity:1; box-shadow:0 0 10px currentColor} 50%{opacity:.3} }
+
+  .card {
+    background: linear-gradient(180deg, #fffaf0, var(--cream)); color: var(--ink);
+    border-radius: 18px; padding: 20px 18px; margin-top: 16px;
+    box-shadow: 0 10px 30px #0006, inset 0 0 0 2px #f4c95d66;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--red-d); }
+  .muted { color: #7a6a58; font-size: .9rem; }
+  label { display:block; font-weight: 600; margin: 8px 0 6px; }
+  input[type=text], input[type=password], select {
+    width: 100%; font: inherit; font-size: 1.1rem; padding: 12px 14px; border-radius: 12px;
+    border: 2px solid #d9c8a5; background: #fff; color: var(--ink); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--red); }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 12px; padding: 12px 18px;
+    background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--red-d); transition: transform .08s, box-shadow .08s;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-d); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.green { background: var(--green); box-shadow: 0 4px 0 var(--green-d); }
+  button.ghost { background: transparent; color: var(--red-d); box-shadow: none; border: 2px solid #d9c8a5; padding: 8px 12px; }
+  button.small { padding: 6px 10px; font-size: .85rem; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > input { flex: 1; }
+  .full { width: 100%; margin-top: 12px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { background: #fff; border: 2px solid #d9c8a5; border-radius: 999px; padding: 6px 14px; font-weight: 600; color: var(--ink); box-shadow: none; }
+  .chip.pick:hover { border-color: var(--red); }
+  .chip .ok { color: #1c9a5e; }
+
+  .code-big { font-size: 2.2rem; letter-spacing: .15em; text-align: center; font-weight: 800; color: var(--red); margin: 6px 0; word-break: break-all; }
+  .keypad { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; margin-top: 10px; }
+  .keypad button { padding: 8px 0; font-size: 1.15rem; background: #fff; color: var(--ink); box-shadow: 0 3px 0 #d9c8a5; border: 1px solid #d9c8a5; }
+  .keypad button.bs { background: var(--gold); box-shadow: 0 3px 0 #c9a23d; }
+  .err { color: var(--red-d); font-weight: 600; min-height: 1.2em; margin-top: 8px; }
+  .okmsg { color: #1c7a4d; font-weight: 600; }
+  .bar { height: 10px; border-radius: 99px; background: #e8dcc0; overflow: hidden; margin: 8px 0; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, #1c9a5e, var(--gold)); transition: width .4s; }
+  a.link { color: var(--gold); cursor: pointer; text-decoration: underline; font-size: .9rem; }
+  .foot { text-align: center; margin-top: 22px; opacity: .8; }
+  ul.plain { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.plain li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #d9c8a5; }
+  .hidden { display: none !important; }
+
+  /* gift box */
+  .stage { text-align: center; padding: 8px 0 0; }
+  .box { position: relative; width: 170px; height: 170px; margin: 20px auto 10px; cursor: pointer; }
+  .box .body { position: absolute; bottom: 0; left: 8px; right: 8px; height: 110px; background: var(--red); border-radius: 6px; box-shadow: inset 0 -10px 0 #0002; }
+  .box .body::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:26px; margin-left:-13px; background: var(--gold); }
+  .box .lid { position: absolute; top: 20px; left: 0; right: 0; height: 52px; background: var(--red-d); border-radius: 8px; transform-origin: 0% 100%; transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .6s .3s; z-index: 2; }
+  .box .lid::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:26px; margin-left:-13px; background: var(--gold); }
+  .box .lid::after { content:"🎀"; position:absolute; left:50%; top:-34px; transform: translateX(-50%); font-size: 48px; }
+  .box.shake { animation: shake .55s infinite; }
+  @keyframes shake { 0%,100%{transform:rotate(0)} 20%{transform:rotate(-8deg) translateY(-4px)} 40%{transform:rotate(8deg)} 60%{transform:rotate(-6deg) translateY(-4px)} 80%{transform:rotate(6deg)} }
+  .box.open .lid { transform: translate(-60px,-90px) rotate(-35deg); opacity: 0; }
+  .box.float { animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .result { margin-top: 14px; animation: pop .7s cubic-bezier(.2,1.7,.4,1); }
+  @keyframes pop { from { transform: scale(.2) rotate(-8deg); opacity: 0 } to { transform: scale(1) rotate(0); opacity: 1 } }
+  .result .to { font-size: 2.1rem; font-weight: 800; color: var(--green); margin: 4px 0 2px; word-break: break-all; }
+  .result .label { color: #7a6a58; font-size: .95rem; }
+  .hint { opacity: .9; margin: 6px 0 0; }
+  @media (prefers-reduced-motion: reduce) { .lights i, .box.float { animation: none } }
+  @media (min-width: 900px) { header h1 { font-size: 2.4rem } main { padding-top: 36px } }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<main>
+  <header>
+    <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>🎄 聖誕交換禮物 🎁</h1>
+    <p id="sub">1/24 交換禮物 · 準備好你的神秘小禮物</p>
+  </header>
+  <div id="app"></div>
+  <div class="foot"><a class="link" id="adminLink">主辦人入口</a></div>
+</main>
+
+<script>
+/* ---------- config ---------- */
+const SUPABASE_URL = "https://qhdksbmhmusokocwqvau.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZGtzYm1obXVzb2tvY3dxdmF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NTA0MTksImV4cCI6MjExMzQyNjQxOX0.70Mlrcuzz_xQ5-PIxXqlZjZCaCZ66RCtXZhPyM_u8CI"; // public anon key
+const BOPOMOFO = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ".split("");
+const CODE_RE = /^[\u3105-\u312F]{1,20}$/;
+
+async function rpc(fn, args = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && data.message) || "發生錯誤，請稍後再試");
+  return data;
+}
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const app = $("#app");
+let state = null, timer = null, view = location.hash === "#admin" ? "admin" : "player";
+let myId = localStorage.getItem("gx_pid");
+let adminPw = sessionStorage.getItem("gx_pw") || "";
+let draft = null;          // code being typed (survives polling re-render)
+let useSystemKb = false;
+
+/* ---------- polling ---------- */
+async function refresh() {
+  try {
+    state = view === "admin" && adminPw ? await rpc("gx_admin_state", { pw: adminPw }) : await rpc("gx_state");
+  } catch (e) {
+    if (view === "admin") { adminPw = ""; sessionStorage.removeItem("gx_pw"); }
+    else { state = state || { error: e.message }; }
+  }
+  render();
+}
+function schedule() { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !typingNow()) refresh(); }, 4000); }
+function typingNow() { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "SELECT"); }
+
+/* ---------- render ---------- */
+function render() {
+  $("#adminLink").textContent = view === "admin" ? "回參加者頁面" : "主辦人入口";
+  if (view === "admin") return renderAdmin();
+  if (!state) { app.innerHTML = `<div class="card muted">載入中…</div>`; return; }
+  if (state.error) { app.innerHTML = `<div class="card"><div class="err">${esc(state.error)}</div></div>`; return; }
+  const me = myId && state.players.find(p => p.id === myId);
+  if (myId && !me) { localStorage.removeItem("gx_pid"); myId = null; }
+  if (!me) return renderJoin();
+  if (state.phase === "registration") return renderRegistration(me);
+  return renderDraw(me);
+}
+
+function renderJoin() {
+  const closed = state.phase !== "registration";
+  app.innerHTML = `
+    ${closed ? "" : `<div class="card">
+      <h2>🎅 報名參加</h2>
+      <label for="nick">你的名字或綽號</label>
+      <input type="text" id="nick" maxlength="12" placeholder="例如：小明" autocomplete="off">
+      <button class="full" id="joinBtn">加入交換禮物</button>
+      <div class="err" id="err"></div>
+    </div>`}
+    <div class="card">
+      <h2>${closed ? "🎁 抽籤進行中：點選你的名字" : "已經報名過了？點選你的名字"}</h2>
+      <div class="chips">${state.players.map(p => `<button class="chip pick" data-id="${p.id}">${esc(p.nickname)}</button>`).join("") || `<span class="muted">還沒有人報名</span>`}</div>
+    </div>`;
+  const join = async () => {
+    const v = $("#nick").value; $("#joinBtn").disabled = true;
+    try { myId = await rpc("gx_join", { nick: v }); localStorage.setItem("gx_pid", myId); await refresh(); }
+    catch (e) { $("#err").textContent = e.message; $("#joinBtn").disabled = false; }
+  };
+  if (!closed) { $("#joinBtn").onclick = join; $("#nick").onkeydown = e => { if (e.key === "Enter") join(); }; }
+  app.querySelectorAll(".pick").forEach(b => b.onclick = () => { myId = b.dataset.id; localStorage.setItem("gx_pid", myId); refresh(); });
+}
+
+let meCache = null;
+async function renderRegistration(me) {
+  if (!meCache || meCache.id !== me.id) { try { meCache = await rpc("gx_me", { pid: me.id }); } catch { meCache = { id: me.id, gift_code: null }; } }
+  if (draft === null) draft = meCache.gift_code || "";
+  const done = state.players.filter(p => p.done).length, total = state.players.length;
+  app.innerHTML = `
+    <div class="card">
+      <h2>👋 嗨，${esc(me.nickname)}！</h2>
+      <p class="muted" style="margin:0">用注音開頭來代稱你要帶的禮物，例如「手機架」→ ㄕㄐㄐ。抽籤開始前都可以反覆修改。</p>
+      <label for="code">我的禮物代稱（最多 20 個注音）</label>
+      <input type="text" id="code" maxlength="20" value="${esc(draft)}" placeholder="ㄕㄐㄐ" autocomplete="off" ${useSystemKb ? "" : 'inputmode="none"'}>
+      <div class="keypad">${BOPOMOFO.map(c => `<button type="button" data-k="${c}">${c}</button>`).join("")}<button type="button" class="bs" data-k="BS">⌫</button></div>
+      <div style="margin-top:8px"><a class="link" id="kbToggle" style="color:var(--red-d)">${useSystemKb ? "改用注音按鍵" : "想用手機內建輸入法？"}</a></div>
+      <button class="full" id="saveBtn">${meCache.gift_code ? "更新代稱" : "儲存代稱"}</button>
+      <div class="err" id="err"></div>
+      ${meCache.gift_code ? `<div class="okmsg">目前已儲存：<b>${esc(meCache.gift_code)}</b></div>` : ""}
+    </div>
+    <div class="card">
+      <h2>📋 報名進度 ${done} / ${total}</h2>
+      <div class="bar"><div style="width:${total ? done / total * 100 : 0}%"></div></div>
+      <div class="chips">${state.players.map(p => `<span class="chip">${esc(p.nickname)} <span class="ok">${p.done ? "✔" : "…"}</span></span>`).join("")}</div>
+      <p class="muted">等主辦人宣布開始後，這裡會出現抽獎禮物盒。</p>
+      <button class="ghost small" id="switchBtn">我不是 ${esc(me.nickname)}</button>
+    </div>`;
+  const input = $("#code"), err = $("#err"), save = $("#saveBtn");
+  const check = () => { draft = input.value.trim(); const ok = CODE_RE.test(draft); save.disabled = !ok; err.textContent = draft && !ok ? "只能輸入注音符號（ㄅ～ㄦ），不含聲調" : ""; };
+  input.oninput = check; check();
+  app.querySelectorAll(".keypad button").forEach(b => b.onclick = () => {
+    if (b.dataset.k === "BS") input.value = input.value.slice(0, -1);
+    else if (input.value.length < 20) input.value += b.dataset.k;
+    check();
+  });
+  $("#kbToggle").onclick = () => { useSystemKb = !useSystemKb; renderRegistration(me); };
+  save.onclick = async () => {
+    save.disabled = true;
+    try { await rpc("gx_set_code", { pid: me.id, code: draft }); meCache = null; await refresh(); const m = $("#err"); if (m) { m.className = "okmsg"; m.textContent = "已儲存 ✔"; } }
+    catch (e) { err.textContent = e.message; save.disabled = false; }
+  };
+  $("#switchBtn").onclick = () => { localStorage.removeItem("gx_pid"); myId = null; meCache = null; draft = null; refresh(); };
+}
+
+let boxState = "idle", resultData = null;
+function renderDraw(me) {
+  if (boxState === "idle" || boxState === "done") {
+    app.innerHTML = `
+      <div class="card stage">
+        <h2>🎁 ${esc(me.nickname)}，輪到你抽獎了！</h2>
+        ${boxState === "done" && resultData ? resultHtml() : `
+          <div class="box float" id="box"><div class="lid"></div><div class="body"></div></div>
+          <button class="full" id="drawBtn">🎅 打開禮物盒抽獎</button>
+          <div class="err" id="err"></div>`}
+        <p class="muted">抽到的對象只有你看得到，記得把你的禮物帶給他喔！</p>
+        <button class="ghost small" id="switchBtn">我不是 ${esc(me.nickname)}</button>
+      </div>`;
+    const sw = $("#switchBtn"); if (sw) sw.onclick = () => { localStorage.removeItem("gx_pid"); myId = null; boxState = "idle"; resultData = null; refresh(); };
+    const btn = $("#drawBtn"); if (btn) btn.onclick = () => doDraw(me);
+    const box = $("#box"); if (box) box.onclick = () => doDraw(me);
+    const again = $("#againBtn"); if (again) again.onclick = () => { boxState = "idle"; resultData = null; render(); };
+  }
+}
+function resultHtml() {
+  return `<div class="result">
+    <div class="label">你要送禮物給</div>
+    <div class="to">🎄 ${esc(resultData.nickname)} 🎄</div>
+    <div class="label">對方想要的禮物代稱</div>
+    <div class="code-big">${esc(resultData.gift_code)}</div>
+    <button class="ghost small" id="againBtn" style="margin-top:10px">再看一次開箱動畫</button>
+  </div>`;
+}
+async function doDraw(me) {
+  if (boxState === "drawing") return; boxState = "drawing";
+  const box = $("#box"), btn = $("#drawBtn");
+  if (btn) btn.disabled = true; box.classList.remove("float"); box.classList.add("shake");
+  let data, error;
+  try { [data] = await Promise.all([rpc("gx_reveal", { pid: me.id }), new Promise(r => setTimeout(r, 1700))]); } catch (e) { error = e; await new Promise(r => setTimeout(r, 600)); }
+  box.classList.remove("shake");
+  if (error) { boxState = "idle"; box.classList.add("float"); if (btn) btn.disabled = false; $("#err").textContent = error.message; return; }
+  box.classList.add("open"); burst(); setTimeout(burst, 350);
+  resultData = data;
+  await new Promise(r => setTimeout(r, 900));
+  boxState = "done"; render(); burst(true);
+}
+
+/* ---------- admin ---------- */
+function renderAdmin() {
+  if (!adminPw) {
+    app.innerHTML = `<div class="card"><h2>🔐 主辦人入口</h2>
+      <label for="pw">管理密碼</label><input type="password" id="pw" autocomplete="off">
+      <button class="full" id="pwBtn">進入</button><div class="err" id="err"></div></div>`;
+    const go = async () => { const pw = $("#pw").value; try { await rpc("gx_admin_check", { pw }); adminPw = pw; sessionStorage.setItem("gx_pw", pw); refresh(); } catch (e) { $("#err").textContent = e.message; } };
+    $("#pwBtn").onclick = go; $("#pw").onkeydown = e => { if (e.key === "Enter") go(); };
+    return;
+  }
+  if (!state || !state.couples) { app.innerHTML = `<div class="card muted">載入中…</div>`; return; }
+  const byId = Object.fromEntries(state.players.map(p => [p.id, p]));
+  const done = state.players.filter(p => p.done).length, total = state.players.length;
+  const inCouple = new Set(state.couples.flatMap(c => [c.a, c.b]));
+  const free = state.players.filter(p => !inCouple.has(p.id));
+  const reg = state.phase === "registration";
+  const opts = free.map(p => `<option value="${p.id}">${esc(p.nickname)}</option>`).join("");
+  app.innerHTML = `
+    <div class="card"><h2>🎅 主辦人面板</h2>
+      <p style="margin:0">目前階段：<b>${reg ? "第一輪：報名與設定代稱" : "第二輪：抽籤進行中"}</b></p>
+      <div class="bar"><div style="width:${total ? done / total * 100 : 0}%"></div></div>
+      <div class="muted">已完成代稱設定 ${done} / ${total} 人</div>
+    </div>
+    <div class="card"><h2>👥 報名名單</h2>
+      <ul class="plain">${state.players.map(p => `<li><span>${esc(p.nickname)} ${p.done ? '<span style="color:#1c9a5e">✔ 已設定</span>' : '<span class="muted">… 尚未設定</span>'}</span>
+        ${reg ? `<button class="ghost small rm" data-id="${p.id}">移除</button>` : ""}</li>`).join("") || `<li class="muted">還沒有人報名</li>`}</ul>
+    </div>
+    <div class="card"><h2>💑 情侶／夫妻不互抽</h2>
+      <ul class="plain">${state.couples.map(c => `<li><span>${esc(byId[c.a]?.nickname || "?")} ❤ ${esc(byId[c.b]?.nickname || "?")}</span>${reg ? `<button class="ghost small rmc" data-id="${c.id}">取消</button>` : ""}</li>`).join("") || `<li class="muted">還沒有設定</li>`}</ul>
+      ${reg ? `<div class="row" style="margin-top:12px"><select id="ca">${opts}</select><span>❤</span><select id="cb">${opts}</select></div>
+      <button class="full green" id="addC" ${free.length < 2 ? "disabled" : ""}>加入這一對</button>` : `<p class="muted">抽籤已開始，情侶設定已鎖定。</p>`}
+      <div class="err" id="err"></div>
+    </div>
+    <div class="card"><h2>🚀 第二輪</h2>
+      ${reg ? `<p class="muted" style="margin-top:0">按下開始後：立即算好所有配對，禁止再修改代稱，也不再接受新報名。需要所有人都設定好代稱。</p>
+        <button class="full" id="startBtn" ${total < 3 || done < total ? "disabled" : ""}>🎁 立即開始抽籤</button>
+        ${done < total ? `<div class="muted" style="margin-top:8px">還有 ${total - done} 人未設定代稱</div>` : ""}`
+      : `<p class="okmsg" style="margin-top:0">配對已完成，大家可以用同一個連結進去抽獎。你自己也要記得去抽喔！</p>
+        <button class="ghost" id="resetBtn">⚠️ 重置回第一輪（會清除配對）</button>`}
+    </div>`;
+  const act = async (fn, args) => { try { await rpc(fn, { pw: adminPw, ...args }); await refresh(); } catch (e) { const el = $("#err"); if (el) el.textContent = e.message; else alert(e.message); } };
+  app.querySelectorAll(".rm").forEach(b => b.onclick = () => confirm("確定移除這位參加者？") && act("gx_admin_remove_player", { pid: b.dataset.id }));
+  app.querySelectorAll(".rmc").forEach(b => b.onclick = () => act("gx_admin_remove_couple", { cid: b.dataset.id }));
+  const cb = $("#cb"); if (cb && cb.options.length > 1) cb.selectedIndex = 1;
+  const add = $("#addC"); if (add) add.onclick = () => act("gx_admin_add_couple", { pa: $("#ca").value, pb: $("#cb").value });
+  const st = $("#startBtn"); if (st) st.onclick = () => confirm("確定開始抽籤？開始後就不能再修改代稱與情侶設定。") && act("gx_admin_start", {});
+  const rs = $("#resetBtn"); if (rs) rs.onclick = () => confirm("重置後會清除目前的配對，要重新開始？") && act("gx_admin_reset", {});
+}
+
+$("#adminLink").onclick = () => { view = view === "admin" ? "player" : "admin"; location.hash = view === "admin" ? "admin" : ""; refresh(); };
+window.addEventListener("hashchange", () => { view = location.hash === "#admin" ? "admin" : "player"; refresh(); });
+
+/* ---------- snow ---------- */
+(function snow() {
+  const c = $("#snow"), x = c.getContext("2d"); let W, H, flakes = [];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() { W = c.width = innerWidth; H = c.height = innerHeight; flakes = Array.from({ length: Math.min(90, Math.floor(W / 12)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3, v: .4 + Math.random() * 1.1, p: Math.random() * 6 })); }
+  size(); addEventListener("resize", size);
+  (function tick() {
+    x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.85)";
+    for (const f of flakes) { f.y += f.v; f.p += .012; f.x += Math.sin(f.p) * .5; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
+    if (!reduce) requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- confetti ---------- */
+const cf = $("#confetti"), cx = cf.getContext("2d"); let pieces = [], running = false;
+function fit() { cf.width = innerWidth; cf.height = innerHeight; } fit(); addEventListener("resize", fit);
+function burst(rain) {
+  const cols = ["#c62839", "#f4c95d", "#1c9a5e", "#fff", "#6db8ff", "#ff8fa3"];
+  const n = rain ? 90 : 120;
+  for (let i = 0; i < n; i++) {
+    const ang = rain ? Math.PI / 2 + (Math.random() - .5) * 1.2 : -Math.PI / 2 + (Math.random() - .5) * 2.2, sp = rain ? 2 + Math.random() * 4 : 6 + Math.random() * 11;
+    pieces.push({ x: rain ? Math.random() * cf.width : cf.width / 2, y: rain ? -20 : cf.height * .42, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: .22, w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], star: Math.random() < .2, life: 0 });
+  }
+  if (!running) { running = true; loop(); }
+}
+function loop() {
+  cx.clearRect(0, 0, cf.width, cf.height);
+  pieces = pieces.filter(p => p.y < cf.height + 30 && p.life < 260);
+  for (const p of pieces) {
+    p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+    if (p.star) { cx.font = "18px serif"; cx.fillText("★", 0, 0); } else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    cx.restore();
+  }
+  if (pieces.length) requestAnimationFrame(loop); else running = false;
+}
+
+refresh(); schedule();
+</script>
+</body>
+</html>
