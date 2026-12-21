@@ -283,6 +283,7 @@ function renderAdmin() {
   if (!state || !state.couples) { app.innerHTML = `<div class="card muted">載入中…</div>`; return; }
   const byId = Object.fromEntries(state.players.map(p => [p.id, p]));
   const done = state.players.filter(p => p.done).length, total = state.players.length;
+  const revealed = state.players.filter(p => p.revealed).length;
   const inCouple = new Set(state.couples.flatMap(c => [c.a, c.b]));
   const free = state.players.filter(p => !inCouple.has(p.id));
   const reg = state.phase === "registration";
@@ -290,11 +291,14 @@ function renderAdmin() {
   app.innerHTML = `
     <div class="card"><h2>🎅 主辦人面板</h2>
       <p style="margin:0">目前階段：<b>${reg ? "第一輪：報名與設定代稱" : "第二輪：抽籤進行中"}</b></p>
-      <div class="bar"><div style="width:${total ? done / total * 100 : 0}%"></div></div>
-      <div class="muted">已完成代稱設定 ${done} / ${total} 人</div>
+      ${reg ? `<div class="bar"><div style="width:${total ? done / total * 100 : 0}%"></div></div>
+      <div class="muted">已完成代稱設定 ${done} / ${total} 人</div>`
+      : `<div class="bar"><div style="width:${total ? revealed / total * 100 : 0}%"></div></div>
+      <div class="muted">已完成抽獎 ${revealed} / ${total} 人${revealed === total && total ? " 🎉 全員抽完！" : ""}</div>`}
     </div>
     <div class="card"><h2>👥 報名名單</h2>
-      <ul class="plain">${state.players.map(p => `<li><span>${esc(p.nickname)} ${p.done ? '<span style="color:#1c9a5e">✔ 已設定</span>' : '<span class="muted">… 尚未設定</span>'}</span>
+      <ul class="plain">${state.players.map(p => `<li><span>${esc(p.nickname)} ${reg ? (p.done ? '<span style="color:#1c9a5e">✔ 已設定</span>' : '<span class="muted">… 尚未設定</span>')
+          : (p.revealed ? '<span style="color:#1c9a5e">🎁 已抽獎</span>' : '<span class="muted">… 還沒抽</span>')}</span>
         ${reg ? `<button class="ghost small rm" data-id="${p.id}">移除</button>` : ""}</li>`).join("") || `<li class="muted">還沒有人報名</li>`}</ul>
     </div>
     <div class="card"><h2>💑 情侶／夫妻不互抽</h2>
